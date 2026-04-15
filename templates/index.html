@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Health Risk Prediction</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="page-header">
+      <button id="themeToggle" class="theme-toggle" type="button" aria-label="Toggle dark mode">
+        Dark Mode
+      </button>
+      <h1>Health Risk Prediction</h1>
+      <p>AI-powered health assessment based on your lifestyle, sleep, and diet habits</p>
+    </header>
+
+    <main class="dashboard">
+      <section class="card form-card">
+        <h2>Health Assessment Form</h2>
+        <form id="healthForm">
+          <div class="grid two-col">
+            <label>Age
+              <input type="number" name="age" min="1" max="120" required value="30" />
+            </label>
+            <label>Gender
+              <select name="gender" required>
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+                <option value="other">Other</option>
+              </select>
+            </label>
+            <label>Height (cm)
+              <input type="number" name="height" min="50" max="250" required value="170" />
+            </label>
+            <label>Weight (kg)
+              <input type="number" name="weight" min="20" max="300" required value="70" />
+            </label>
+            <label>Sleep (hours)
+              <input type="number" name="sleep" min="0" max="24" step="0.1" required value="7" />
+            </label>
+            <label>Water (L/day)
+              <input type="number" name="water" min="0" max="15" step="0.1" required value="2" />
+            </label>
+          </div>
+
+          <div class="grid two-col">
+            <label>Physical Activity
+              <select name="activity" required>
+                <option value="low">Low</option>
+                <option value="medium" selected>Medium</option>
+                <option value="high">High</option>
+              </select>
+            </label>
+            <label>Diet Quality
+              <select name="diet" required>
+                <option value="poor">Poor</option>
+                <option value="moderate" selected>Moderate</option>
+                <option value="good">Good</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="slider-wrap">
+            <div class="slider-label">Stress Level: <span id="stressValue">5</span>/10</div>
+            <input type="range" name="stress" id="stressSlider" min="1" max="10" value="5" />
+            <div class="slider-hints">
+              <span>Low</span><span>Moderate</span><span>High</span>
+            </div>
+          </div>
+
+          <div class="toggle-row">
+            <label class="toggle-control">Smoking
+              <input type="checkbox" name="smoking" />
+              <span class="switch"></span>
+            </label>
+            <label class="toggle-control">Alcohol
+              <input type="checkbox" name="alcohol" />
+              <span class="switch"></span>
+            </label>
+          </div>
+
+          <button type="submit" id="predictBtn">
+            <span class="btn-text">Predict Health Risk</span>
+            <span class="spinner hidden" id="loader"></span>
+          </button>
+          <p id="errorMsg" class="error-msg"></p>
+        </form>
+      </section>
+
+      <section class="results-panel">
+        <div class="card risk-card low" id="riskCard">
+          <div>
+            <h3 id="riskLabel">Low Risk</h3>
+            <p>Prediction Confidence: <span id="confidenceVal">--</span></p>
+          </div>
+          <div class="pill" id="confidencePill">--</div>
+        </div>
+
+        <div class="card suggestions-card">
+          <h3>Suggestions</h3>
+          <ul id="suggestionsList">
+            <li>Fill the form and click predict to get personalized recommendations.</li>
+          </ul>
+        </div>
+
+        <div class="chart-grid">
+          <div class="card chart-card">
+            <h3>Prediction Probability</h3>
+            <div class="chart-wrap">
+              <canvas id="probChart"></canvas>
+            </div>
+            <div class="probability-legend" id="probabilityLegend">
+              <div class="prob-item low">
+                <span class="badge-dot"></span>
+                <span class="prob-label">Low</span>
+                <strong class="prob-val" id="probLowVal">--%</strong>
+              </div>
+              <div class="prob-item medium">
+                <span class="badge-dot"></span>
+                <span class="prob-label">Medium</span>
+                <strong class="prob-val" id="probMediumVal">--%</strong>
+              </div>
+              <div class="prob-item high">
+                <span class="badge-dot"></span>
+                <span class="prob-label">High</span>
+                <strong class="prob-val" id="probHighVal">--%</strong>
+              </div>
+            </div>
+          </div>
+          <div class="card chart-card">
+            <h3>Key Factors Affecting Your Risk</h3>
+            <div class="chart-wrap">
+              <canvas id="featureChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="card download-card fade-in" id="downloadSection">
+          <h3>Download Your Report</h3>
+          <p>Export your latest assessment inputs and prediction details as CSV.</p>
+          <button type="button" id="downloadCsvBtn">Download as CSV</button>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
